@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+await mkdir('proof',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const shot=async(name,setup)=>{const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.__coil?.version===1);if(setup)await page.evaluate(setup);await page.waitForTimeout(180);await page.screenshot({path:`proof/${name}.png`});await page.close()};
+await shot('title');
+const pose=()=>{const c=window.__coil;c.reset({seed:808});c.startRound();c.setScore(170);c.setSnake([{col:5,row:5},{col:4,row:5},{col:3,row:5}],'right');c.setPellet({col:6,row:5});c.step(1);c.setCombo(5,2.7);c.setSnake([{col:9,row:10},{col:8,row:10},{col:7,row:10},{col:7,row:9},{col:7,row:8},{col:6,row:8},{col:5,row:8},{col:5,row:7},{col:5,row:6},{col:6,row:6},{col:7,row:6},{col:8,row:6},{col:9,row:6},{col:10,row:6},{col:11,row:6},{col:12,row:6}],'right');c.setPellet({col:20,row:14})};
+await shot('gameplay',pose);
+await shot('game-over',()=>{const c=window.__coil;c.reset({seed:808});c.startRound();c.setScore(170);c.setSnake([{col:5,row:5},{col:4,row:5},{col:3,row:5}],'right');c.setPellet({col:6,row:5});c.step(1);c.setCombo(5,2.7);c.setSnake([{col:1,row:10},{col:2,row:10},{col:3,row:10},{col:4,row:10},{col:5,row:10}],'left');c.setPellet({col:20,row:14});c.step(1)});
+const context=await browser.newContext({viewport:{width:1280,height:720},recordVideo:{dir:'proof/video-tmp',size:{width:1280,height:720}}});
+const page=await context.newPage();await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.__coil?.version===1);const video=page.video();
+await page.evaluate(()=>{const c=window.__coil;c.reset({seed:88});c.startRound();c.setSnake([{col:7,row:8},{col:6,row:8},{col:5,row:8}],'right');c.setPellet({col:8,row:8});c.step(1);c.setSnake([{col:10,row:8},{col:9,row:8},{col:8,row:8},{col:7,row:8}],'right');c.setPellet({col:11,row:8});c.step(1)});await page.waitForTimeout(650);
+await page.evaluate(()=>{const c=window.__coil;c.setSnake([{col:13,row:8},{col:12,row:8},{col:11,row:8},{col:10,row:8},{col:9,row:8}],'right');c.setPellet({col:14,row:8});c.step(1)});await page.waitForTimeout(650);
+await page.evaluate(()=>window.__coil.setAutoStep(true));await page.waitForTimeout(2200);await page.close();await video.saveAs('proof/combo.webm');await context.close();await browser.close();
